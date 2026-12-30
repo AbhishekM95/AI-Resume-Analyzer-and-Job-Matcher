@@ -4,75 +4,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Analysis</title>
+    <title>AI Resume Analysis | Resume Analyzer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', sans-serif;
         }
 
         body {
-            background: #0f172a;
-            color: #f1f5f9;
+            background: #f4f7fc;
+            color: #172033;
             min-height: 100vh;
-            padding: 30px;
+            padding: 35px 20px;
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1050px;
             margin: auto;
         }
 
+        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
             flex-wrap: wrap;
             gap: 15px;
         }
 
-        h1 {
-            color: #38bdf8;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 23px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #172554;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 3px;
         }
 
         .back-btn {
-            background: #334155;
-            color: white;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 8px;
+            background: white;
+            color: #334155;
+            border: 1px solid #dce3ef;
+            padding: 12px 19px;
+            border-radius: 10px;
             cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
         }
 
-        .card {
-            background: #1e293b;
-            padding: 25px;
-            border-radius: 14px;
-            margin-bottom: 20px;
-            border: 1px solid #334155;
+        .back-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
         }
 
-        .card h2 {
-            color: #38bdf8;
-            margin-bottom: 15px;
+        /* Page heading */
+        .page-heading {
+            margin-bottom: 25px;
         }
 
+        .page-heading h2 {
+            font-size: 27px;
+            font-weight: 800;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 23px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .report-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: #eff6ff;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .report-header h3 {
+            font-size: 17px;
+            color: #172554;
+            font-weight: 700;
+        }
+
+        .report-header p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* Analysis content */
         #analysisResult {
-            line-height: 1.8;
-            white-space: pre-wrap;
-            color: #e2e8f0;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.85;
+            overflow-wrap: anywhere;
         }
 
+        #analysisResult h1,
+        #analysisResult h2,
+        #analysisResult h3,
+        #analysisResult h4 {
+            color: #172554;
+            font-weight: 750;
+            line-height: 1.4;
+            margin-top: 30px;
+            margin-bottom: 13px;
+        }
+
+        #analysisResult h1 {
+            font-size: 23px;
+        }
+
+        #analysisResult h2 {
+            font-size: 19px;
+            padding-bottom: 11px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        #analysisResult h3 {
+            font-size: 16px;
+        }
+
+        #analysisResult p {
+            margin-bottom: 14px;
+        }
+
+        #analysisResult strong {
+            color: #1e40af;
+            font-weight: 700;
+        }
+
+        #analysisResult ul,
+        #analysisResult ol {
+            padding-left: 24px;
+            margin: 12px 0 20px;
+        }
+
+        #analysisResult li {
+            padding-left: 5px;
+            margin-bottom: 9px;
+        }
+
+        #analysisResult li::marker {
+            color: #3b82f6;
+        }
+
+        #analysisResult hr {
+            border: none;
+            border-top: 1px solid #e5eaf2;
+            margin: 25px 0;
+        }
+
+        #analysisResult blockquote {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px 18px;
+            margin: 18px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        #analysisResult code {
+            background: #f1f5f9;
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        /* Loading */
         .loading {
-            color: #fbbf24;
+            text-align: center;
+            padding: 55px 15px;
+            color: #64748b;
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 4px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 18px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         .error {
-            color: #f87171;
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .report-card {
+                padding: 20px 16px;
+            }
+
+            .page-heading h2 {
+                font-size: 23px;
+            }
+
+            .brand h1 {
+                font-size: 18px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
@@ -81,16 +288,46 @@
 
 <div class="container">
 
-    <div class="header">
-        <h1>AI Resume Analysis</h1>
-        <button class="back-btn" onclick="goDashboard()">Back to Dashboard</button>
-    </div>
-
-    <div class="card">
-        <h2>Resume Analysis Results</h2>
-        <div id="analysisResult" class="loading">
-            Loading AI analysis...
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <div>
+                <h1>Resume Analyzer</h1>
+                <p>AI-Powered Career Intelligence</p>
+            </div>
         </div>
+
+        <button class="back-btn" onclick="goDashboard()">
+            ← Back to Dashboard
+        </button>
+    </header>
+
+    <section class="page-heading">
+        <h2>AI Resume Analysis</h2>
+        <p>Get intelligent insights into your resume and discover ways to improve your career opportunities.</p>
+    </section>
+
+    <main class="report-card">
+
+        <div class="report-header">
+            <div class="report-icon">📊</div>
+            <div>
+                <h3>Resume Analysis Report</h3>
+                <p>AI-generated evaluation and recommendations</p>
+            </div>
+        </div>
+
+        <div id="analysisResult">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Generating your analysis report...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="footer">
+        Powered by AI Resume Analyzer & Job Matcher
     </div>
 
 </div>
@@ -112,15 +349,17 @@
         const resultDiv = document.getElementById("analysisResult");
 
         if (!resumeId) {
-            resultDiv.innerHTML = "No resume found. Please upload a resume first.";
+            resultDiv.innerHTML = "";
             resultDiv.className = "error";
+            resultDiv.textContent =
+                "No resume found. Please upload a resume first.";
             return;
         }
 
         try {
 
             const response = await fetch(
-                `/api/resumes/${resumeId}/ai-analysis`,
+                `/api/resumes/${encodeURIComponent(resumeId)}/ai-analysis`,
                 {
                     method: "GET",
                     headers: {
@@ -132,16 +371,28 @@
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Failed to load AI analysis");
+                throw new Error(
+                    data.message || "Failed to load AI analysis"
+                );
             }
 
-            resultDiv.textContent = data.aiAnalysis;
+            if (!data.aiAnalysis) {
+                throw new Error("No AI analysis was returned.");
+            }
+
+            // Convert Markdown into professionally formatted HTML
+            const formattedHTML = marked.parse(data.aiAnalysis);
+
+            // Sanitize HTML before displaying it
+            resultDiv.innerHTML = DOMPurify.sanitize(formattedHTML);
+
             resultDiv.className = "";
 
         } catch (error) {
 
-            resultDiv.textContent = "Error: " + error.message;
+            resultDiv.innerHTML = "";
             resultDiv.className = "error";
+            resultDiv.textContent = "Error: " + error.message;
 
         }
     }
