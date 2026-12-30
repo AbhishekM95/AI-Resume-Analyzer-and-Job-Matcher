@@ -1,0 +1,1108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Matching</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px 0 60px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 22px;
+            padding: 10px 16px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #f8fafc;
+        }
+
+        header p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 18px;
+            color: #f8fafc;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 230px;
+            resize: vertical;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            outline: none;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        textarea:focus {
+            border-color: #60a5fa;
+        }
+
+        textarea::placeholder {
+            color: #64748b;
+        }
+
+        .analyze-btn {
+            margin-top: 18px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .analyze-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            color: #60a5fa;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        /* RESULTS */
+
+        #results {
+            display: none;
+        }
+
+        .results-heading {
+            margin: 30px 0 20px;
+        }
+
+        .results-heading h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .results-heading p {
+            color: #94a3b8;
+        }
+
+        /* SCORE SECTION */
+
+        .score-card {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            margin: 10px auto 20px;
+            border: 9px solid #475569;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            transition: border-color 0.4s, box-shadow 0.4s;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: 800;
+        }
+
+        .score-label {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* SCORE COLOR CLASSES */
+
+        .strong {
+            color: #4ade80;
+            border-color: #22c55e;
+        }
+
+        .moderate {
+            color: #60a5fa;
+            border-color: #3b82f6;
+        }
+
+        .partial {
+            color: #fb923c;
+            border-color: #f97316;
+        }
+
+        .low {
+            color: #f87171;
+            border-color: #ef4444;
+        }
+
+        /* PROGRESS BAR */
+
+        .score-progress-container {
+            max-width: 650px;
+            margin: 25px auto 5px;
+            text-align: left;
+        }
+
+        .score-progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        #progressScore {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .score-progress-track {
+            width: 100%;
+            height: 14px;
+            background: #334155;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+
+        .score-progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 50px;
+            transition: width 1.4s cubic-bezier(.22, 1, .36, 1),
+            background-color 0.4s ease;
+        }
+
+        .score-progress-fill.strong {
+            background: #22c55e;
+        }
+
+        .score-progress-fill.moderate {
+            background: #3b82f6;
+        }
+
+        .score-progress-fill.partial {
+            background: #f97316;
+        }
+
+        .score-progress-fill.low {
+            background: #ef4444;
+        }
+
+        .score-description {
+            margin-top: 12px;
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .recommendation-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 9px 18px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            background: #334155;
+        }
+
+        /* GRID */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .section-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            min-width: 0;
+        }
+
+        .section-card h2 {
+            margin-bottom: 17px;
+            font-size: 20px;
+            color: #f8fafc;
+        }
+
+        .section-card h3 {
+            font-size: 16px;
+            margin: 20px 0 12px;
+            color: #cbd5e1;
+        }
+
+        .section-card p {
+            line-height: 1.8;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .list {
+            list-style: none;
+        }
+
+        .list li {
+            position: relative;
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 12px 14px 12px 35px;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .list li::before {
+            content: "•";
+            position: absolute;
+            left: 15px;
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 30px;
+            font-size: 13px;
+            background: #334155;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            overflow-wrap: anywhere;
+        }
+
+        .skill-tag.matched {
+            background: rgba(34, 197, 94, 0.12);
+            border-color: #166534;
+            color: #4ade80;
+        }
+
+        .skill-tag.missing {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: #991b1b;
+            color: #f87171;
+        }
+
+        .skill-tag.additional {
+            background: rgba(59, 130, 246, 0.12);
+            border-color: #1d4ed8;
+            color: #60a5fa;
+        }
+
+        .skill-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .roadmap-box {
+            border: 1px solid #334155;
+            background: #0f172a;
+            padding: 17px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .roadmap-box h3 {
+            margin: 0 0 13px;
+        }
+
+        .high-priority h3 {
+            color: #f87171;
+        }
+
+        .medium-priority h3 {
+            color: #fb923c;
+        }
+
+        .low-priority h3 {
+            color: #4ade80;
+        }
+
+        .recommendation-card {
+            border-left: 5px solid #3b82f6;
+        }
+
+        .recommendation-card.strong {
+            border-left-color: #22c55e;
+        }
+
+        .recommendation-card.moderate {
+            border-left-color: #3b82f6;
+        }
+
+        .recommendation-card.partial {
+            border-left-color: #f97316;
+        }
+
+        .recommendation-card.low {
+            border-left-color: #ef4444;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+
+        .empty-message {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 27px;
+            }
+
+            .container {
+                width: 94%;
+                padding-top: 20px;
+            }
+
+            .card,
+            .section-card {
+                padding: 18px;
+            }
+
+            .score-circle {
+                width: 165px;
+                height: 165px;
+            }
+
+            .score-number {
+                font-size: 42px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .score-progress-info {
+                font-size: 13px;
+            }
+
+            .section-card h2 {
+                font-size: 18px;
+            }
+
+            .analyze-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+
+        <h1>🎯 AI Job Matching</h1>
+
+        <p>
+            Compare your uploaded resume with a job description using AI.
+            Discover your strengths, missing skills, and what you need to learn.
+        </p>
+    </header>
+
+    <!-- JOB DESCRIPTION INPUT -->
+
+    <div class="card">
+
+        <h2>Job Description</h2>
+
+        <textarea
+                id="jobDescription"
+                placeholder="Paste the complete job description here...
+
+Example:
+Job Title: Junior Java Developer
+
+Requirements:
+Java, OOP, Spring Boot, MySQL, REST APIs, Git, problem solving..."
+        ></textarea>
+
+        <button id="analyzeBtn" class="analyze-btn" onclick="analyzeJob()">
+            Analyze Job Match
+        </button>
+
+        <div id="status" class="status"></div>
+
+    </div>
+
+    <!-- AI RESULTS -->
+
+    <div id="results">
+
+        <div class="results-heading">
+            <h2>📊 Job Matching Results</h2>
+            <p>AI-powered comparison of your resume and the job requirements.</p>
+        </div>
+
+        <!-- SCORE -->
+
+        <div class="section-card score-card">
+
+            <h2>Resume–Job Match Score</h2>
+
+            <div id="scoreCircle" class="score-circle moderate">
+
+                <div id="matchScore" class="score-number">0%</div>
+
+                <div class="score-label">Match Score</div>
+
+            </div>
+
+            <!-- PROGRESS BAR -->
+
+            <div class="score-progress-container">
+
+                <div class="score-progress-info">
+
+                    <span>Resume–Job Compatibility</span>
+
+                    <span id="progressScore">0%</span>
+
+                </div>
+
+                <div class="score-progress-track">
+
+                    <div id="scoreProgressBar" class="score-progress-fill moderate"></div>
+
+                </div>
+
+            </div>
+
+            <p id="scoreExplanation" class="score-description"></p>
+
+            <div id="recommendationBadge" class="recommendation-badge">
+                Moderate Match
+            </div>
+
+        </div>
+
+        <!-- SKILLS -->
+
+        <div class="grid">
+
+            <div class="section-card">
+
+                <h2>✅ Matched Skills</h2>
+
+                <div id="matchedSkills" class="skill-container"></div>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2>❌ Missing Skills</h2>
+
+                <div id="missingSkills" class="skill-container"></div>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2>💡 Additional Skills</h2>
+
+                <div id="additionalSkills" class="skill-container"></div>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2>💪 Strengths</h2>
+
+                <ul id="strengths" class="list"></ul>
+
+            </div>
+
+        </div>
+
+        <!-- EDUCATION AND EXPERIENCE -->
+
+        <div class="grid">
+
+            <div class="section-card">
+
+                <h2>🎓 Education Match</h2>
+
+                <p id="educationMatch"></p>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2>🚀 Project & Experience Match</h2>
+
+                <p id="experienceProjectMatch"></p>
+
+            </div>
+
+        </div>
+
+        <!-- SKILL GAP -->
+
+        <div class="section-card">
+
+            <h2>🔍 Skill Gap Analysis</h2>
+
+            <ul id="skillGapAnalysis" class="list"></ul>
+
+        </div>
+
+        <!-- LEARNING ROADMAP -->
+
+        <div class="section-card">
+
+            <h2>📚 Personalized Learning Roadmap</h2>
+
+            <div class="roadmap-box high-priority">
+
+                <h3>🔴 High Priority</h3>
+
+                <ul id="highPriority" class="list"></ul>
+
+            </div>
+
+            <div class="roadmap-box medium-priority">
+
+                <h3>🟠 Medium Priority</h3>
+
+                <ul id="mediumPriority" class="list"></ul>
+
+            </div>
+
+            <div class="roadmap-box low-priority">
+
+                <h3>🟢 Low Priority</h3>
+
+                <ul id="lowPriority" class="list"></ul>
+
+            </div>
+
+        </div>
+
+        <!-- INTERVIEW PREPARATION -->
+
+        <div class="section-card">
+
+            <h2>🎤 Interview Preparation</h2>
+
+            <ul id="interviewPreparation" class="list"></ul>
+
+        </div>
+
+        <!-- FINAL RECOMMENDATION -->
+
+        <div id="finalRecommendationCard" class="section-card recommendation-card moderate">
+
+            <h2>🏆 Final Recommendation</h2>
+
+            <h3 id="finalRecommendation"></h3>
+
+            <p id="recommendationExplanation"></p>
+
+            <h3>Should You Apply?</h3>
+
+            <p id="shouldApply"></p>
+
+        </div>
+
+    </div>
+
+    <div class="footer-note">
+        AI-powered career guidance · Always verify AI-generated recommendations
+    </div>
+
+</div>
+
+<script>
+
+    /* =========================
+       HELPER FUNCTIONS
+    ========================= */
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        if (value === null || value === undefined || value === "") {
+            element.textContent = "Not available";
+        } else {
+            element.textContent = value;
+        }
+    }
+
+    function normalizeArray(value) {
+        if (Array.isArray(value)) {
+            return value;
+        }
+
+        if (typeof value === "string" && value.trim()) {
+            return [value];
+        }
+
+        return [];
+    }
+
+    function renderList(id, items) {
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        element.innerHTML = "";
+
+        const normalized = normalizeArray(items);
+
+        if (normalized.length === 0) {
+            const li = document.createElement("li");
+            li.className = "empty-message";
+            li.textContent = "No items available.";
+            element.appendChild(li);
+            return;
+        }
+
+        normalized.forEach(item => {
+            const li = document.createElement("li");
+
+            if (typeof item === "object" && item !== null) {
+                li.textContent = Object.entries(item)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join(" — ");
+            } else {
+                li.textContent = String(item);
+            }
+
+            element.appendChild(li);
+        });
+    }
+
+    function renderSkills(id, skills, type) {
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        element.innerHTML = "";
+
+        const normalized = normalizeArray(skills);
+
+        if (normalized.length === 0) {
+            element.innerHTML = '<span class="empty-message">No skills available.</span>';
+            return;
+        }
+
+        normalized.forEach(skill => {
+            const span = document.createElement("span");
+
+            span.className = "skill-tag " + type;
+
+            span.textContent = typeof skill === "object"
+                ? JSON.stringify(skill)
+                : String(skill);
+
+            element.appendChild(span);
+        });
+    }
+
+    /* =========================
+       SCORE COLOR
+    ========================= */
+
+    function getScoreClass(score) {
+
+        if (score >= 80) {
+            return "strong";
+        }
+
+        if (score >= 60) {
+            return "moderate";
+        }
+
+        if (score >= 40) {
+            return "partial";
+        }
+
+        return "low";
+    }
+
+    function getRecommendationText(score) {
+
+        if (score >= 80) {
+            return "Strong Match";
+        }
+
+        if (score >= 60) {
+            return "Moderate Match";
+        }
+
+        if (score >= 40) {
+            return "Partial Match";
+        }
+
+        return "Low Match";
+    }
+
+    /* =========================
+       SCORE DISPLAY
+    ========================= */
+
+    function displayScore(score) {
+
+        const scoreCircle = document.getElementById("scoreCircle");
+        const scoreNumber = document.getElementById("matchScore");
+        const progressScore = document.getElementById("progressScore");
+        const progressBar = document.getElementById("scoreProgressBar");
+        const badge = document.getElementById("recommendationBadge");
+
+        const scoreClass = getScoreClass(score);
+        const recommendation = getRecommendationText(score);
+
+        // Circular score
+        scoreCircle.className = "score-circle " + scoreClass;
+        scoreNumber.textContent = score + "%";
+
+        // Progress score
+        progressScore.textContent = score + "%";
+
+        // Progress bar
+        progressBar.className = "score-progress-fill " + scoreClass;
+
+        // Reset before animation
+        progressBar.style.width = "0%";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                progressBar.style.width = score + "%";
+            });
+        });
+
+        // Recommendation badge
+        badge.textContent = recommendation;
+        badge.className = "recommendation-badge " + scoreClass;
+    }
+
+    /* =========================
+       ANALYSIS DISPLAY
+    ========================= */
+
+    function displayAnalysis(analysis) {
+
+        if (!analysis || typeof analysis !== "object") {
+            throw new Error("Invalid analysis response received.");
+        }
+
+        const score = Math.max(
+            0,
+            Math.min(100, Number(analysis.matchScore) || 0)
+        );
+
+        displayScore(score);
+
+        setText("scoreExplanation", analysis.matchScoreExplanation);
+
+        renderSkills("matchedSkills", analysis.matchedSkills, "matched");
+
+        renderSkills("missingSkills", analysis.missingSkills, "missing");
+
+        renderSkills("additionalSkills", analysis.additionalSkills, "additional");
+
+        renderList("strengths", analysis.strengths);
+
+        setText("educationMatch", analysis.educationMatch);
+
+        setText("experienceProjectMatch", analysis.experienceProjectMatch);
+
+        renderList("skillGapAnalysis", analysis.skillGapAnalysis);
+
+        const roadmap = analysis.learningRoadmap || {};
+
+        renderList("highPriority", roadmap.highPriority);
+
+        renderList("mediumPriority", roadmap.mediumPriority);
+
+        renderList("lowPriority", roadmap.lowPriority);
+
+        renderList("interviewPreparation", analysis.interviewPreparation);
+
+        // Final recommendation
+        const finalRecommendationCard =
+            document.getElementById("finalRecommendationCard");
+
+        finalRecommendationCard.className =
+            "section-card recommendation-card " + getScoreClass(score);
+
+        setText(
+            "finalRecommendation",
+            analysis.finalRecommendation || getRecommendationText(score)
+        );
+
+        setText(
+            "recommendationExplanation",
+            analysis.recommendationExplanation
+        );
+
+        setText(
+            "shouldApply",
+            analysis.shouldApply === true
+                ? "Yes — based on this analysis, applying is recommended."
+                : analysis.shouldApply === false
+                    ? "Not yet — focus on the priority skills listed above before applying."
+                    : "Review the recommendation above before deciding."
+        );
+
+        document.getElementById("results").style.display = "block";
+
+        // Scroll to results
+        document.getElementById("results").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    /* =========================
+       JSON PARSER
+    ========================= */
+
+    function parseAnalysis(rawAnalysis) {
+
+        if (typeof rawAnalysis === "object" && rawAnalysis !== null) {
+            return rawAnalysis;
+        }
+
+        if (typeof rawAnalysis !== "string") {
+            throw new Error("AI returned an invalid response.");
+        }
+
+        let cleaned = rawAnalysis.trim();
+
+        // Remove Markdown code fences if Gemini includes them
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, "");
+        cleaned = cleaned.replace(/\s*```$/i, "");
+
+        try {
+            return JSON.parse(cleaned);
+        } catch (error) {
+
+            // Attempt to extract JSON object
+            const start = cleaned.indexOf("{");
+            const end = cleaned.lastIndexOf("}");
+
+            if (start !== -1 && end !== -1 && end > start) {
+                const extracted = cleaned.substring(start, end + 1);
+
+                try {
+                    return JSON.parse(extracted);
+                } catch (secondError) {
+                    throw new Error("Could not parse AI analysis JSON.");
+                }
+            }
+
+            throw new Error("AI response is not valid JSON.");
+        }
+    }
+
+    /* =========================
+       MAIN ANALYZE FUNCTION
+    ========================= */
+
+    async function analyzeJob() {
+
+        const jobDescription =
+            document.getElementById("jobDescription").value.trim();
+
+        const status = document.getElementById("status");
+        const button = document.getElementById("analyzeBtn");
+        const results = document.getElementById("results");
+
+        // Validate job description
+        if (jobDescription.length < 50) {
+
+            status.className = "status error";
+
+            status.textContent =
+                "Please enter a complete job description (at least 50 characters).";
+
+            return;
+        }
+
+        // JWT token
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+
+            status.className = "status error";
+
+            status.textContent =
+                "Login session not found. Please log in again.";
+
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+
+        status.className = "status loading";
+
+        status.textContent =
+            "AI is analyzing your resume and comparing it with the job description. Please wait...";
+
+        results.style.display = "none";
+
+        try {
+
+            const response = await fetch(
+                "/api/ai/job-matching/analyze",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+
+                    body: JSON.stringify({
+                        jobDescription: jobDescription
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    data.error ||
+                    "Analysis failed. Please try again."
+                );
+            }
+
+            if (!data.analysis) {
+                throw new Error("Analysis was not returned by the server.");
+            }
+
+            const analysis = parseAnalysis(data.analysis);
+
+            displayAnalysis(analysis);
+
+            status.className = "status success";
+
+            status.textContent =
+                "Analysis completed successfully!";
+
+        } catch (error) {
+
+            console.error("Job matching error:", error);
+
+            status.className = "status error";
+
+            status.textContent =
+                error.message ||
+                "Something went wrong while analyzing the job.";
+        }
+
+        finally {
+
+            button.disabled = false;
+
+            button.textContent = "Analyze Job Match";
+        }
+    }
+
+</script>
+
+</body>
+</html>

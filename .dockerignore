@@ -1,0 +1,25 @@
+
+# Git files
+.git/
+.gitignore
+
+# IntelliJ files
+.idea/
+
+# Maven generated files
+target/
+
+# Uploaded resumes and user files
+uploads/
+
+# Private database and API credentials
+src/main/resources/application.properties
+
+# Environment secrets
+.env
+.env.*
+
+# Log files
+*.log
+
+src/main/java/com/resumeanalyzer/backend.zip

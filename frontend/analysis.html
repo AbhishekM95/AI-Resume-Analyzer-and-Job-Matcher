@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analysis</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .back-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+
+        .card h2 {
+            color: #38bdf8;
+            margin-bottom: 15px;
+        }
+
+        #analysisResult {
+            line-height: 1.8;
+            white-space: pre-wrap;
+            color: #e2e8f0;
+        }
+
+        .loading {
+            color: #fbbf24;
+        }
+
+        .error {
+            color: #f87171;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>AI Resume Analysis</h1>
+        <button class="back-btn" onclick="goDashboard()">Back to Dashboard</button>
+    </div>
+
+    <div class="card">
+        <h2>Resume Analysis Results</h2>
+        <div id="analysisResult" class="loading">
+            Loading AI analysis...
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const token = localStorage.getItem("token");
+    const resumeId = localStorage.getItem("resumeId");
+
+    if (!token) {
+        window.location.href = "index.html";
+    }
+
+    function goDashboard() {
+        window.location.href = "dashboard.html";
+    }
+
+    async function loadAnalysis() {
+
+        const resultDiv = document.getElementById("analysisResult");
+
+        if (!resumeId) {
+            resultDiv.innerHTML = "No resume found. Please upload a resume first.";
+            resultDiv.className = "error";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/resumes/${resumeId}/ai-analysis`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to load AI analysis");
+            }
+
+            resultDiv.textContent = data.aiAnalysis;
+            resultDiv.className = "";
+
+        } catch (error) {
+
+            resultDiv.textContent = "Error: " + error.message;
+            resultDiv.className = "error";
+
+        }
+    }
+
+    loadAnalysis();
+</script>
+
+</body>
+</html>

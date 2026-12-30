@@ -1,0 +1,765 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Match History | AI Resume Analyzer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1150px;
+            margin: auto;
+            padding: 30px 0 60px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 16px;
+            margin-bottom: 22px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .summary-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            font-size: 28px;
+            color: #60a5fa;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .history-header h2 {
+            font-size: 22px;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .refresh-btn {
+            padding: 10px 17px;
+            color: white;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .refresh-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .status {
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            color: #60a5fa;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .empty {
+            padding: 45px 20px;
+            text-align: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            color: #94a3b8;
+        }
+
+        .empty h3 {
+            color: #e2e8f0;
+            margin-bottom: 12px;
+        }
+
+        .history-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 18px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .job-title {
+            color: #f8fafc;
+            font-size: 20px;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .date {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .score {
+            padding: 9px 14px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #3b82f6;
+            color: #60a5fa;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .description {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .view-btn {
+            padding: 11px 18px;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .view-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .view-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .details {
+            display: none;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid #475569;
+        }
+
+        .details h3 {
+            margin-bottom: 17px;
+            color: #60a5fa;
+        }
+
+        .analysis-section {
+            padding: 16px;
+            margin-bottom: 13px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .analysis-section h4 {
+            color: #93c5fd;
+            margin-bottom: 10px;
+            font-size: 15px;
+            text-transform: capitalize;
+        }
+
+        .analysis-section p {
+            color: #cbd5e1;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .analysis-section ul {
+            padding-left: 22px;
+            color: #cbd5e1;
+            line-height: 1.9;
+        }
+
+        .analysis-section ul ul {
+            margin-left: 15px;
+        }
+
+        .analysis-section .nested {
+            margin-top: 10px;
+            padding-left: 12px;
+            border-left: 2px solid #334155;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .card-top {
+                flex-direction: column;
+            }
+
+            .history-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <a href="dashboard.html" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        <h1>📋 Job Match History</h1>
+
+        <p>
+            View your previous AI job matching analyses,
+            match scores and personalized recommendations.
+        </p>
+    </header>
+
+    <!-- SUMMARY -->
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <p>Total Analyses</p>
+            <h2 id="totalAnalyses">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Average Match Score</p>
+            <h2 id="averageScore">0%</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Latest Match Score</p>
+            <h2 id="latestScore">0%</h2>
+        </div>
+
+    </div>
+
+    <!-- HISTORY -->
+
+    <div class="history-header">
+        <h2>Previous Analyses</h2>
+
+        <button class="refresh-btn" onclick="loadHistory()">
+            ↻ Refresh History
+        </button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="historyList"></div>
+
+    <div class="footer">
+        AI Resume Analyzer & Job Matcher
+    </div>
+
+</div>
+
+<script>
+
+    const API_URL =
+        "/api/ai/job-matching";
+
+    // Check login token
+    function getToken() {
+        return localStorage.getItem("token");
+    }
+
+    // Safe text element creation
+    function createText(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+    }
+
+    // Format date
+    function formatDate(dateValue) {
+
+        if (!dateValue) {
+            return "Date unavailable";
+        }
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date.getTime())) {
+            return String(dateValue);
+        }
+
+        return date.toLocaleString();
+    }
+
+    // Parse saved AI analysis
+    function parseAnalysis(raw) {
+
+        if (raw && typeof raw === "object") {
+            return raw;
+        }
+
+        if (typeof raw !== "string") {
+            return { message: "Analysis data unavailable." };
+        }
+
+        let cleaned = raw.trim();
+
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, "");
+        cleaned = cleaned.replace(/\s*```$/i, "");
+
+        try {
+            return JSON.parse(cleaned);
+        } catch (error) {
+            return { analysis: raw };
+        }
+    }
+
+    // Display nested analysis values safely
+    function renderValue(value) {
+
+        if (value === null || value === undefined) {
+            return createText("p", "", "Not available");
+        }
+
+        if (Array.isArray(value)) {
+
+            const ul = document.createElement("ul");
+
+            if (value.length === 0) {
+                const li = document.createElement("li");
+                li.textContent = "No items available.";
+                ul.appendChild(li);
+                return ul;
+            }
+
+            value.forEach(item => {
+
+                const li = document.createElement("li");
+
+                if (typeof item === "object" && item !== null) {
+                    li.appendChild(renderValue(item));
+                } else {
+                    li.textContent = String(item);
+                }
+
+                ul.appendChild(li);
+            });
+
+            return ul;
+        }
+
+        if (typeof value === "object") {
+
+            const container = document.createElement("div");
+            container.className = "nested";
+
+            Object.entries(value).forEach(([key, val]) => {
+
+                const heading = createText(
+                    "h4",
+                    "",
+                    key.replace(/([A-Z])/g, " $1")
+                        .replace(/^./, c => c.toUpperCase())
+                );
+
+                container.appendChild(heading);
+                container.appendChild(renderValue(val));
+            });
+
+            return container;
+        }
+
+        return createText("p", "", String(value));
+    }
+
+    // Build analysis details
+    function renderAnalysis(rawAnalysis, detailsElement) {
+
+        detailsElement.innerHTML = "";
+
+        const heading = createText(
+            "h3",
+            "",
+            "📊 Complete AI Job Match Analysis"
+        );
+
+        detailsElement.appendChild(heading);
+
+        const analysis = parseAnalysis(rawAnalysis);
+
+        if (
+            typeof analysis !== "object" ||
+            analysis === null ||
+            Array.isArray(analysis)
+        ) {
+            const section = document.createElement("div");
+            section.className = "analysis-section";
+            section.appendChild(renderValue(analysis));
+            detailsElement.appendChild(section);
+            return;
+        }
+
+        Object.entries(analysis).forEach(([key, value]) => {
+
+            const section = document.createElement("div");
+            section.className = "analysis-section";
+
+            const title = createText(
+                "h4",
+                "",
+                key.replace(/([A-Z])/g, " $1")
+                    .replace(/^./, c => c.toUpperCase())
+            );
+
+            section.appendChild(title);
+            section.appendChild(renderValue(value));
+
+            detailsElement.appendChild(section);
+        });
+    }
+
+    // Load one analysis from backend
+    async function viewAnalysis(id, card, button) {
+
+        const details = card.querySelector(".details");
+
+        if (details.style.display === "block") {
+            details.style.display = "none";
+            button.textContent = "View Full Analysis";
+            return;
+        }
+
+        const token = getToken();
+
+        if (!token) {
+            alert("Your login session has expired. Please log in again.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Loading...";
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/history/${id}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            if (response.status === 401) {
+                throw new Error("Session expired. Please log in again.");
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not retrieve this analysis.");
+            }
+
+            const record = await response.json();
+
+            renderAnalysis(record.analysis, details);
+
+            details.style.display = "block";
+            button.textContent = "Hide Analysis";
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            button.disabled = false;
+        }
+    }
+
+    // Create individual history card
+    function createHistoryCard(record) {
+
+        const card = document.createElement("div");
+        card.className = "history-card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const left = document.createElement("div");
+
+        const title = createText(
+            "h3",
+            "job-title",
+            record.jobTitle || "Job Matching Analysis"
+        );
+
+        const date = createText(
+            "p",
+            "date",
+            "Analyzed on: " + formatDate(record.analyzedAt)
+        );
+
+        left.appendChild(title);
+        left.appendChild(date);
+
+        const scoreValue = Number(record.matchScore);
+
+        const score = createText(
+            "div",
+            "score",
+            Number.isFinite(scoreValue)
+                ? scoreValue + "% Match"
+                : "Score unavailable"
+        );
+
+        top.appendChild(left);
+        top.appendChild(score);
+
+        const description = createText(
+            "p",
+            "description",
+            record.jobDescription
+                ? record.jobDescription
+                : "No job description available."
+        );
+
+        const button = createText(
+            "button",
+            "view-btn",
+            "View Full Analysis"
+        );
+
+        button.type = "button";
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        button.addEventListener("click", () => {
+            viewAnalysis(record.id, card, button);
+        });
+
+        card.appendChild(top);
+        card.appendChild(description);
+        card.appendChild(button);
+        card.appendChild(details);
+
+        return card;
+    }
+
+    // Update summary cards
+    function updateSummary(records) {
+
+        document.getElementById("totalAnalyses").textContent =
+            records.length;
+
+        const scores = records
+            .map(record => Number(record.matchScore))
+            .filter(score => Number.isFinite(score));
+
+        if (scores.length === 0) {
+
+            document.getElementById("averageScore").textContent = "N/A";
+            document.getElementById("latestScore").textContent = "N/A";
+            return;
+        }
+
+        const average = scores.reduce(
+            (total, score) => total + score, 0
+        ) / scores.length;
+
+        document.getElementById("averageScore").textContent =
+            Math.round(average) + "%";
+
+        document.getElementById("latestScore").textContent =
+            scores[0] + "%";
+    }
+
+    // Get all history records
+    async function loadHistory() {
+
+        const status = document.getElementById("status");
+        const historyList = document.getElementById("historyList");
+        const token = getToken();
+
+        historyList.innerHTML = "";
+
+        if (!token) {
+
+            status.className = "status error";
+            status.textContent =
+                "Login session not found. Please log in again.";
+
+            return;
+        }
+
+        status.className = "status loading";
+        status.textContent = "Loading your job match history...";
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/history`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            if (response.status === 401) {
+                throw new Error("Session expired. Please log in again.");
+            }
+
+            if (!response.ok) {
+                throw new Error("Failed to load job matching history.");
+            }
+
+            const records = await response.json();
+
+            if (!Array.isArray(records)) {
+                throw new Error("Invalid history response from server.");
+            }
+
+            updateSummary(records);
+
+            if (records.length === 0) {
+
+                status.className = "status";
+                status.textContent = "";
+
+                const empty = document.createElement("div");
+                empty.className = "empty";
+
+                empty.appendChild(
+                    createText("h3", "", "No Job Match History Found")
+                );
+
+                empty.appendChild(
+                    createText(
+                        "p",
+                        "",
+                        "Complete an AI Job Matching analysis to see your results here."
+                    )
+                );
+
+                historyList.appendChild(empty);
+                return;
+            }
+
+            records.forEach(record => {
+                historyList.appendChild(
+                    createHistoryCard(record)
+                );
+            });
+
+            status.className = "status success";
+            status.textContent =
+                "Successfully loaded " + records.length + " saved analyses.";
+
+        } catch (error) {
+
+            status.className = "status error";
+            status.textContent = error.message;
+
+            console.error("History loading error:", error);
+
+            document.getElementById("totalAnalyses").textContent = "0";
+            document.getElementById("averageScore").textContent = "0%";
+            document.getElementById("latestScore").textContent = "0%";
+        }
+    }
+
+    // Load history when page opens
+    document.addEventListener("DOMContentLoaded", loadHistory);
+
+</script>
+
+</body>
+</html>
