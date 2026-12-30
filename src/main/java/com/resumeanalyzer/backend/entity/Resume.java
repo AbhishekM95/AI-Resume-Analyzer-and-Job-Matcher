@@ -3,6 +3,7 @@ package com.resumeanalyzer.backend.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "resumes")
 public class Resume {
@@ -20,13 +21,17 @@ public class Resume {
     @Column(nullable = false)
     private String fileName;
 
-    // Unique file name used for storing the PDF
+    // Unique file name
     @Column(nullable = false, unique = true)
     private String storedFileName;
 
-    // Location of the PDF on the server
+    // Existing file location (preserved for compatibility)
     @Column(nullable = false)
     private String filePath;
+
+    // Actual PDF binary data stored in MySQL
+    @Column(name = "file_data", columnDefinition = "MEDIUMBLOB")
+    private byte[] fileData;
 
     // Date and time of upload
     private LocalDateTime uploadedAt;
@@ -34,8 +39,12 @@ public class Resume {
     public Resume() {
     }
 
-    public Resume(User user, String fileName,
-                  String storedFileName, String filePath) {
+    public Resume(
+            User user,
+            String fileName,
+            String storedFileName,
+            String filePath) {
+
         this.user = user;
         this.fileName = fileName;
         this.storedFileName = storedFileName;
@@ -81,6 +90,14 @@ public class Resume {
 
     public void setFilePath(String filePath) {
         this.filePath = filePath;
+    }
+
+    public byte[] getFileData() {
+        return fileData;
+    }
+
+    public void setFileData(byte[] fileData) {
+        this.fileData = fileData;
     }
 
     public LocalDateTime getUploadedAt() {

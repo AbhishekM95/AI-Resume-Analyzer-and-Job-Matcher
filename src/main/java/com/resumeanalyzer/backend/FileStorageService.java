@@ -6,82 +6,128 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
 
     private final Path storageLocation;
+    private final boolean databaseStorage;
 
-    public FileStorageService(@Value("${app.upload.dir}") String uploadDir) {
+    public FileStorageService(
+            @Value("${app.upload.dir}") String uploadDir,
+            @Value("${app.storage.type:local}") String storageType) {
 
         this.storageLocation = Paths.get(uploadDir)
                 .toAbsolutePath()
                 .normalize();
+
+        this.databaseStorage =
+                "database".equalsIgnoreCase(storageType);
     }
 
+    // Store uploaded PDF
     public String storeFile(MultipartFile file) throws IOException {
 
-        // Check if file is empty
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File is empty");
         }
 
-        // Check PDF extension
         String originalFileName = file.getOriginalFilename();
 
         if (originalFileName == null ||
                 !originalFileName.toLowerCase().endsWith(".pdf")) {
-            throw new IllegalArgumentException("Only PDF files are allowed");
+
+            throw new IllegalArgumentException(
+                    "Only PDF files are allowed");
         }
 
-        // Verify PDF file signature
-        byte[] header = new byte[5];
+        byte[] content = file.getBytes();
 
-        try (InputStream inputStream = file.getInputStream()) {
+        // Verify PDF signature
+        if (content.length < 5 ||
+                content[0] != '%' ||
+                content[1] != 'P' ||
+                content[2] != 'D' ||
+                content[3] != 'F' ||
+                content[4] != '-') {
 
-            int bytesRead = inputStream.read(header);
-
-            if (bytesRead != 5 ||
-                    header[0] != '%' ||
-                    header[1] != 'P' ||
-                    header[2] != 'D' ||
-                    header[3] != 'F' ||
-                    header[4] != '-') {
-
-                throw new IllegalArgumentException("Invalid PDF file");
-            }
+            throw new IllegalArgumentException("Invalid PDF file");
         }
 
-        // Create storage directory if it doesn't exist
-        Files.createDirectories(storageLocation);
-
-        // Generate a unique filename
         String storedFileName = UUID.randomUUID() + ".pdf";
 
-        // Create the destination path
-        Path destination = storageLocation.resolve(storedFileName)
+        // Database storage: PDF will be saved by ResumeService
+        if (databaseStorage) {
+            return storedFileName;
+        }
+
+        // Local Windows storage
+        Files.createDirectories(storageLocation);
+
+        Path destination = storageLocation
+                .resolve(storedFileName)
                 .normalize();
 
-        // Prevent files from being saved outside the storage folder
         if (!destination.startsWith(storageLocation)) {
             throw new IOException("Invalid file storage path");
         }
 
-        // Save the file
-        try (InputStream inputStream = file.getInputStream()) {
-            Files.copy(
-                    inputStream,
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
-        }
+        Files.write(destination, content);
 
         return storedFileName;
+    }
+
+    // Generate database or local storage reference
+    public String getStorageReference(String storedFileName) {
+
+        if (storedFileName == null ||
+                storedFileName.isBlank() ||
+                storedFileName.contains("/") ||
+                storedFileName.contains("\\") ||
+                storedFileName.contains("..")) {
+
+            throw new IllegalArgumentException(
+                    "Invalid stored filename");
+        }
+
+        if (databaseStorage) {
+            return "db://" + storedFileName;
+        }
+
+        return storageLocation
+                .resolve(storedFileName)
+                .normalize()
+                .toString();
+    }
+
+    // Check storage mode
+    public boolean isDatabaseStorage() {
+        return databaseStorage;
+    }
+
+    // Read PDF from local storage
+    public byte[] readLocalFile(String filePath) throws IOException {
+
+        if (filePath == null || filePath.isBlank()) {
+            throw new IOException("File path is missing");
+        }
+
+        Path requestedPath = Paths.get(filePath)
+                .toAbsolutePath()
+                .normalize();
+
+        if (!requestedPath.startsWith(storageLocation)) {
+            throw new IOException("Invalid file storage path");
+        }
+
+        if (!Files.isRegularFile(requestedPath)) {
+            throw new IOException("Resume file not found");
+        }
+
+        return Files.readAllBytes(requestedPath);
     }
 }
